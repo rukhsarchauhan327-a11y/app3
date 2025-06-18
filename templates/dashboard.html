@@ -25,7 +25,7 @@
     <div class="bg-white/15 backdrop-blur-lg rounded-2xl p-4 border border-white/20">
         <div class="text-center">
             <div class="text-2xl font-bold mb-1">Welcome back, {{ current_user.full_name.split()[0] }}!</div>
-            <div class="text-sm opacity-90">{{ 'Today' | strftime('%A, %B %d, %Y') }}</div>
+            <div class="text-sm opacity-90" id="current-date"></div>
         </div>
     </div>
 </header>

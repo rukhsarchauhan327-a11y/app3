@@ -26,13 +26,26 @@ def login():
         username = request.form['username']
         password = request.form['password']
         
-        user = User.query.filter_by(username=username).first()
+        print(f"Login attempt: username={username}, password={password}")
         
-        if user and user.check_password(password):
-            login_user(user, remember=True)
-            next_page = request.args.get('next')
-            return redirect(next_page) if next_page else redirect(url_for('dashboard'))
+        user = User.query.filter_by(username=username).first()
+        print(f"User found: {user}")
+        
+        if user:
+            print(f"User password hash: {user.password_hash}")
+            password_check = user.check_password(password)
+            print(f"Password check result: {password_check}")
+            
+            if password_check:
+                login_user(user, remember=True)
+                print(f"User logged in successfully: {user.username}")
+                next_page = request.args.get('next')
+                return redirect(next_page) if next_page else redirect(url_for('dashboard'))
+            else:
+                print("Password check failed")
+                flash('Invalid username or password', 'error')
         else:
+            print("User not found")
             flash('Invalid username or password', 'error')
     
     return render_template('login.html')
