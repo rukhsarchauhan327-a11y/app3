@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}SmartWorker{% endblock %}</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#001F3F",
+                        accent: "#007BFF",
+                        lightGray: "#D3D3D3"
+                    },
+                    fontFamily: {
+                        sans: ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        };
+    </script>
+    
+    <!-- Font Awesome -->
+    <script>window.FontAwesomeConfig = { autoReplaceSvg: 'nest'};</script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/js/all.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@100;200;300;500;600;700;800;900&display=swap">
+    
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/custom.css') }}">
+    
+    <!-- Additional libraries for specific pages -->
+    {% block head %}{% endblock %}
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif !important;
+        }
+        
+        .fa, .fas, .far, .fal, .fab {
+            font-family: "Font Awesome 6 Free", "Font Awesome 6 Brands" !important;
+        }
+        
+        ::-webkit-scrollbar {
+            display: none;
+        }
+        
+        html, body {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- Flash Messages -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            <div id="flash-messages" class="fixed top-4 right-4 z-50 space-y-2">
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }} bg-{% if category == 'error' %}red{% else %}green{% endif %}-500 text-white px-4 py-3 rounded-lg shadow-lg max-w-sm">
+                        <div class="flex items-center justify-between">
+                            <span>{{ message }}</span>
+                            <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white hover:text-gray-200">
+                                <i class="fa-solid fa-times"></i>
+                            </button>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    {% endwith %}
+
+    <div id="mobile-app" class="max-w-sm mx-auto bg-gray-50 min-h-screen">
+        {% block content %}{% endblock %}
+        
+        {% if current_user.is_authenticated %}
+        <!-- Bottom Navigation -->
+        <nav class="fixed bottom-0 left-1/2 transform -translate-x-1/2 w-full max-w-sm bg-white border-t border-gray-200 px-4 py-2">
+            <div class="flex justify-around">
+                <a href="{{ url_for('dashboard') }}" class="flex flex-col items-center py-2 px-3 rounded-xl {{ 'bg-primary text-white' if request.endpoint == 'dashboard' else 'text-gray-600 hover:text-primary' }}">
+                    <i class="fa-solid fa-chart-line text-lg mb-1"></i>
+                    <span class="text-xs">Dashboard</span>
+                </a>
+                
+                <a href="{{ url_for('workers') }}" class="flex flex-col items-center py-2 px-3 rounded-xl {{ 'bg-primary text-white' if request.endpoint in ['workers', 'worker_profile'] else 'text-gray-600 hover:text-primary' }}">
+                    <i class="fa-solid fa-users text-lg mb-1"></i>
+                    <span class="text-xs">Workers</span>
+                </a>
+                
+                <a href="{{ url_for('attendance') }}" class="flex flex-col items-center py-2 px-3 rounded-xl {{ 'bg-primary text-white' if request.endpoint in ['attendance', 'worker_attendance'] else 'text-gray-600 hover:text-primary' }}">
+                    <i class="fa-solid fa-calendar-check text-lg mb-1"></i>
+                    <span class="text-xs">Attendance</span>
+                </a>
+                
+                <a href="{{ url_for('profile') }}" class="flex flex-col items-center py-2 px-3 rounded-xl {{ 'bg-primary text-white' if request.endpoint == 'profile' else 'text-gray-600 hover:text-primary' }}">
+                    <i class="fa-solid fa-user text-lg mb-1"></i>
+                    <span class="text-xs">Profile</span>
+                </a>
+            </div>
+        </nav>
+        {% endif %}
+    </div>
+    
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    
+    <!-- Page-specific JavaScript -->
+    {% block scripts %}{% endblock %}
+    
+    <!-- Auto-hide flash messages -->
+    <script>
+        setTimeout(function() {
+            const flashMessages = document.getElementById('flash-messages');
+            if (flashMessages) {
+                flashMessages.style.opacity = '0';
+                setTimeout(() => flashMessages.remove(), 300);
+            }
+        }, 5000);
+    </script>
+</body>
+</html>
