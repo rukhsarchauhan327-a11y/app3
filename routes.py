@@ -528,16 +528,4 @@ def export_data():
     
     return response
 
-# Initialize admin user if not exists
-@app.before_first_request
-def create_admin():
-    if not User.query.filter_by(username='admin').first():
-        admin = User(
-            username='admin',
-            email='admin@smartworker.com',
-            full_name='System Administrator',
-            role='admin'
-        )
-        admin.set_password('admin123')
-        db.session.add(admin)
-        db.session.commit()
+

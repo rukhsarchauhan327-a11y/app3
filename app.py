@@ -34,3 +34,16 @@ with app.app_context():
     import models  # noqa: F401
     db.create_all()
     logging.info("Database tables created")
+    
+    # Initialize admin user if not exists
+    if not models.User.query.filter_by(username='admin').first():
+        admin = models.User(
+            username='admin',
+            email='admin@smartworker.com',
+            full_name='System Administrator',
+            role='admin'
+        )
+        admin.set_password('admin123')
+        db.session.add(admin)
+        db.session.commit()
+        logging.info("Default admin user created")
